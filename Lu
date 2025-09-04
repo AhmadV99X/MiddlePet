@@ -1,0 +1,95 @@
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.IgnoreGuiInset = true -- 🔥 This makes UI cover the whole screen
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Main Frame (Control Panel)
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 250, 0, 150)
+Frame.Position = UDim2.new(0.5, -125, 0.5, -75) -- Centered
+Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+-- Title Label
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0.25, 0)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Title.Text = "Middle Pet"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.SourceSansBold
+Title.Parent = Frame
+
+-- On/Off Button
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(0.6, 0, 0.25, 0)
+Button.Position = UDim2.new(0.2, 0, 0.35, 0)
+Button.Text = "Off"
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+Button.TextScaled = true
+Button.Font = Enum.Font.SourceSansBold
+Button.Parent = Frame
+
+-- Make Button Oval
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(1, 0)
+UICorner.Parent = Button
+
+-- Fullscreen Loading Screen
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Size = UDim2.new(1, 0, 1, 0) -- FULL SCREEN
+LoadingFrame.Position = UDim2.new(0, 0, 0, 0)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LoadingFrame.Visible = false
+LoadingFrame.Parent = ScreenGui
+ -- FULL SCREEN
+LoadingFrame.Position = UDim2.new(0, 0, 0, 0)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LoadingFrame.Visible = false
+LoadingFrame.Parent = ScreenGui
+
+local LoadingText = Instance.new("TextLabel")
+LoadingText.Size = UDim2.new(1, 0, 1, 0)
+LoadingText.Position = UDim2.new(0, 0, 0, 0)
+LoadingText.BackgroundTransparency = 1
+LoadingText.Text = "Loading..."
+LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
+LoadingText.TextScaled = true
+LoadingText.Font = Enum.Font.SourceSansBold
+LoadingText.Parent = LoadingFrame
+
+-- Toggle + Cooldown Script
+local isOn = false
+local cooldown = false
+
+Button.MouseButton1Click:Connect(function()
+	if cooldown then return end -- prevent spam
+	
+	isOn = not isOn
+	if isOn then
+		Button.Text = "On"
+		Button.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+		
+		-- Show fullscreen loading screen
+		LoadingFrame.Visible = true
+		
+		-- Start cooldown (5 minutes = 300 seconds)
+		cooldown = true
+		task.delay(300, function()
+			cooldown = false
+			Button.Text = "Off"
+			Button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+			isOn = false
+			LoadingFrame.Visible = false -- Hide loading after 5 minutes
+		end)
+	else
+		Button.Text = "Off"
+		Button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+		LoadingFrame.Visible = false
+	end
+end)
